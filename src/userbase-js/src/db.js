@@ -2356,6 +2356,32 @@ const _openVerifiedUsersDatabase = async () => {
   return verifiedUsers
 }
 
+const getVerifiedUsers = async () => {
+  try {
+    _checkSignedInState()
+
+    const verifiedUsers = await _openVerifiedUsersDatabase()
+    return { verifiedUsers: Object.keys(verifiedUsers) }
+  } catch (e) {
+
+    switch (e.name) {
+      case 'DatabaseAlreadyOpening':
+      case 'UserMustChangePassword':
+      case 'UserNotSignedIn':
+      case 'UserNotFound':
+      case 'SubscriptionNotFound':
+      case 'SubscriptionInactive':
+      case 'TrialExpired':
+      case 'TooManyRequests':
+      case 'ServiceUnavailable':
+        throw e
+
+      default:
+        throw new errors.UnknownServiceUnavailable(e)
+    }
+  }
+}
+
 const verifyUser = async (params) => {
   try {
     if (typeof params !== 'object') throw new errors.ParamsMustBeObject
@@ -2419,5 +2445,6 @@ export default {
   modifyDatabasePermissions,
 
   getVerificationMessage,
+  getVerifiedUsers,
   verifyUser,
 }

@@ -26,6 +26,7 @@ export default {
   shareDatabase: db.shareDatabase,
   modifyDatabasePermissions: db.modifyDatabasePermissions,
   getVerificationMessage: db.getVerificationMessage,
+  getVerifiedUsers: db.getVerifiedUsers,
   verifyUser: db.verifyUser,
 
   purchaseSubscription: payments.purchaseSubscription,

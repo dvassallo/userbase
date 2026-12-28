@@ -65,6 +65,69 @@ describe('DB Sharing Tests', function () {
 
   })
 
+  describe('Get Verified Users', function () {
+
+    describe('Sucess Tests', function () {
+      beforeEach(function () { beforeEachHook() })
+
+      it('Returns verified usernames', async function () {
+        const userA = await signUp(this.test.userbase)
+        const { verificationMessage } = await this.test.userbase.getVerificationMessage()
+        await this.test.userbase.signOut()
+
+        await signUp(this.test.userbase)
+        await this.test.userbase.verifyUser({ verificationMessage })
+
+        const result = await this.test.userbase.getVerifiedUsers()
+        expect(result).to.deep.equal({ verifiedUsers: [userA.username] })
+
+        // clean up
+        await this.test.userbase.deleteUser()
+        await this.test.userbase.signIn({ username: userA.username, password: userA.password })
+        await this.test.userbase.deleteUser()
+      })
+
+      it('Returns an empty array before any verifications', async function () {
+        await signUp(this.test.userbase)
+
+        const result = await this.test.userbase.getVerifiedUsers()
+        expect(result).to.deep.equal({ verifiedUsers: [] })
+
+        await this.test.userbase.deleteUser()
+      })
+
+      it('Concurrent calls work', async function () {
+        await signUp(this.test.userbase)
+
+        const [first, second] = await Promise.all([
+          this.test.userbase.getVerifiedUsers(),
+          this.test.userbase.getVerifiedUsers(),
+        ])
+
+        expect(first).to.deep.equal({ verifiedUsers: [] })
+        expect(second).to.deep.equal({ verifiedUsers: [] })
+
+        await this.test.userbase.deleteUser()
+      })
+    })
+
+    describe('Failure Tests', function () {
+      beforeEach(function () { beforeEachHook() })
+
+      it('User not signed in', async function () {
+        try {
+          await this.test.userbase.getVerifiedUsers()
+          throw new Error('Should have failed')
+        } catch (e) {
+          expect(e.name, 'error name').to.equal('UserNotSignedIn')
+          expect(e.message, 'error message').to.equal('Not signed in.')
+          expect(e.status, 'error status').to.equal(400)
+        }
+      })
+    })
+
+  })
+
   describe('Verify User', function () {
 
     describe('Sucess Tests', function () {

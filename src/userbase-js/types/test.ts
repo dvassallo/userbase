@@ -17,6 +17,7 @@ const {
   uploadFile,
   getFile,
   getVerificationMessage,
+  getVerifiedUsers,
   verifyUser,
   shareDatabase,
   modifyDatabasePermissions,
@@ -285,6 +286,9 @@ getFile({ fileId: 'tfid' })
 
 // $ExpectType Promise<{ verificationMessage: string; }>
 getVerificationMessage()
+
+// $ExpectType Promise<VerifiedUsersResult>
+getVerifiedUsers()
 
 // $ExpectType Promise<void>
 verifyUser({ verificationMessage: 'tvf' })
