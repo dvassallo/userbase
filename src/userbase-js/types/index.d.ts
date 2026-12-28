@@ -112,6 +112,10 @@ export interface FileResult {
   file: File
 }
 
+export interface VerifiedUsersResult {
+  verifiedUsers: string[]
+}
+
 export type FileUploadProgressHandler = (uploadProgress: { bytesTransferred: number }) => void
 
 export interface CancelSubscriptionResult {
@@ -160,6 +164,8 @@ export interface Userbase {
   getFile(params: databaseNameXorIdXorShareToken & { fileId: string, range?: { start: number, end: number } }): Promise<FileResult>
 
   getVerificationMessage(): Promise<{ verificationMessage: string }>
+
+  getVerifiedUsers(): Promise<VerifiedUsersResult>
 
   verifyUser(params: { verificationMessage: string }): Promise<void>
 
